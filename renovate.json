@@ -3,7 +3,9 @@
   "extends": ["config:recommended"],
   "timezone": "Europe/Madrid",
   "schedule": ["before 10am on saturday"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "prConcurrentLimit": 5,
   "argocd": { "managerFilePatterns": ["/^argocd-apps/.+\\.ya?ml$/"] },
   "customManagers": [
