@@ -28,6 +28,7 @@ Each entry: decision → why → tradeoff / what we gave up → revisit when.
 - **Why:** CGNAT means no inbound ports, the tunnel is outbound-only and free. Routing directly to ClusterIP Services makes an ingress controller unnecessary; disabling Traefik saved ~70 MB + svclb pod.
 - **Tradeoff:** no host/path routing inside the cluster, no `*.local` hostnames; LAN access uses hostNetwork (HA) or NodePort (ArgoCD). cloudflared runs 2 replicas so rolling upgrades don't cut traffic.
 - Tunnel credentials are a SealedSecret inside the cloudflared chart (`templates/sealed-credentials.yaml`); the route list is `components/cloudflared/values.yaml`. DNS records are still manual (Cloudflare dashboard / `cloudflared tunnel route dns`).
+- `www.festdescans.com` is not a tunnel route: a proxied CNAME `www` → `festdescans.com` plus a Cloudflare Redirect Rule (hostname equals `www.festdescans.com` → dynamic `concat("https://festdescans.com", http.request.uri.path)`, 301, preserve query string) redirects at the edge. One canonical host for Google; nothing to change in the cluster.
 
 ## D6. ArgoCD manages itself
 - **Decision:** `components/argocd/kustomization.yaml` = upstream `install.yaml` at a pinned version + patches. `prune: false` on the `argocd` and `root` apps.
