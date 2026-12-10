@@ -57,6 +57,10 @@ Internet → Cloudflare (festdescans.com zone) → Cloudflare Tunnel 96ed517e-�
               api.festdescans.com          → fest-descans-api:3001
               homeassistant.festdescans.com→ home-assistant.home-assistant:8123
 
+www.festdescans.com never reaches the tunnel: Cloudflare answers it with a 301 to
+https://festdescans.com (same path + query) — DNS CNAME www → festdescans.com (Proxied)
+and Redirect Rule "www a l'arrel" (both dashboard-only).
+
 LAN only:  Home Assistant  http://192.168.68.53:8123   (hostNetwork)
            ArgoCD UI       https://192.168.68.53:30443 (NodePort, self-signed cert)
 ```
@@ -86,7 +90,7 @@ Broadlink RM4 Pro.
 - Host tuning: `/etc/sysctl.d/99-zram.conf` and `/etc/systemd/journald.conf.d/size.conf` (copies in `host/sysctl/`, `host/journald/`, applied by hand). Docker/containerd system services disabled (2026-11-13).
 - The bootstrap `kubectl apply` of ArgoCD and `bootstrap/root-app.yaml`.
 - The Sealed Secrets private key (backup in `~/sealed-secrets-key.backup.yaml` on the server; should also be in a password manager).
-- Cloudflare: DNS records, the tunnel itself, (future) Access policies. Configured in the dashboard / via `cloudflared tunnel route dns`.
+- Cloudflare: DNS records, Redirect Rules (`www` → apex), the tunnel itself, (future) Access policies. Configured in the dashboard / via `cloudflared tunnel route dns`.
 - Data: HA PVC, PostgreSQL PVC, `/home/edu/ha-recordings`.
 - Renovate is the Mend-hosted GitHub app (installed on all repos, mode **Interactive**).
 

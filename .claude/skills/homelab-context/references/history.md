@@ -66,3 +66,7 @@
 - HA 2026.11 absorbed HACS as the built-in **Marketplace** (Settings → Marketplace); there is no `hacs` custom integration any more.
 - HA full backups set up: Google Drive integration (own OAuth client; `my.home-assistant.io` redirect sent the browser to a stale `localhost` URL saved in that browser → fixed on my.home-assistant.io). Daily 04:30, settings + history (DB only 19.6 MB), Drive + local, keep 7, encrypted. Test backup landed in Drive.
 - Found: root LV is 98 GB (68 % used) on a 596 GB disk; docs said ~33 % of the disk.
+
+## 2026-12-10 — www.festdescans.com redirects to the apex
+- `www.festdescans.com` did not resolve (NXDOMAIN): no DNS record. Added in the Cloudflare dashboard a proxied CNAME `www` → `festdescans.com` and a Redirect Rule (301 to `https://festdescans.com` + same path, query string preserved). Verified: `https://www.festdescans.com/products?category=x` → 301 → `https://festdescans.com/products?category=x` → 200, in one hop (also from `http://`).
+- Gotcha: a Redirect Rule does nothing until the hostname has a **proxied** DNS record; the first attempt had the rule but the record was missing.
