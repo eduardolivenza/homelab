@@ -25,14 +25,16 @@ securityContext:
     add:
       - NET_ADMIN
       - NET_RAW
-additionalVolumes:
-  - name: recordings
-    hostPath:
-      path: /home/edu/ha-recordings
-      type: Directory
-additionalMounts:
-  - name: recordings
-    mountPath: /config/recordings
+# TEMPORARILY DISABLED (2026-12-15): HA's backup restore deletes everything in /config and fails
+# with "Resource busy" on a mount point, leaving HA half-wiped. Re-enable after the restore.
+# additionalVolumes:
+#   - name: recordings
+#     hostPath:
+#       path: /home/edu/ha-recordings
+#       type: Directory
+# additionalMounts:
+#   - name: recordings
+#     mountPath: /config/recordings
 configuration:
   enabled: true
   forceInit: true
