@@ -25,16 +25,17 @@ securityContext:
     add:
       - NET_ADMIN
       - NET_RAW
-# TEMPORARILY DISABLED (2026-12-15): HA's backup restore deletes everything in /config and fails
-# with "Resource busy" on a mount point, leaving HA half-wiped. Re-enable after the restore.
-# additionalVolumes:
-#   - name: recordings
-#     hostPath:
-#       path: /home/edu/ha-recordings
-#       type: Directory
-# additionalMounts:
-#   - name: recordings
-#     mountPath: /config/recordings
+# Camera recordings live on the host, mounted OUTSIDE /config on purpose: HA's backup restore
+# wipes /config and fails with "Resource busy" on a mount point inside it (incident 2026-12-15).
+# HA config points here: allowlist_external_dirs/media_dirs and the recording automation.
+additionalVolumes:
+  - name: recordings
+    hostPath:
+      path: /home/edu/ha-recordings
+      type: Directory
+additionalMounts:
+  - name: recordings
+    mountPath: /media/recordings
 configuration:
   enabled: true
   forceInit: true

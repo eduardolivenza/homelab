@@ -76,12 +76,13 @@ fest-page charts are inert leftovers.
 | `kube-system` | K3s core (coredns, local-path-provisioner, metrics-server) + sealed-secrets-controller | K3s / `argocd-apps/sealed-secrets.yaml` |
 | `cloudflared` | Tunnel connector | `components/cloudflared` (local Helm chart) |
 | `fest-descans` | web, admin, api (Java/Spring Boot, 512Mi limit, ~270 MB RSS: the largest app after HA), PostgreSQL (official `postgres:18` StatefulSet `fest-descans-api-db` in the api chart) | parent app `fest-descans` (`argocd-apps/fest-descans.yaml`) → ApplicationSet `components/fest-descans/` → apps `fest-descans-{web,admin,api}` from fest-page `helm/<app>`; its SealedSecrets are in fest-page `helm/api/templates/` |
-| `home-assistant` | Home Assistant StatefulSet (pajikos chart), hostNetwork, PVC 5Gi + hostPath `/home/edu/ha-recordings` | `argocd-apps/home-assistant.yaml` + `components/home-assistant/values.yaml` |
+| `home-assistant` | Home Assistant StatefulSet (pajikos chart), hostNetwork, PVC 5Gi + hostPath `/home/edu/ha-recordings` at `/media/recordings` (never inside `/config`) | `argocd-apps/home-assistant.yaml` + `components/home-assistant/values.yaml` |
 | `home-assistant` (same ns) | CronJob `ha-config-backup`: nightly mirror of HA YAML config to the **private** repo `eduardolivenza/home-assistant` | `argocd-apps/ha-config-backup.yaml` + `components/ha-config-backup/` |
 
 Home Assistant integrations in use (for upgrade risk): custom integrations from the built-in Marketplace
 (HACS until 2026.11, when HA absorbed it) — edata (Datadis electricity), localtuya, tuya_local (xZetsubou fork,
-thermostat), imou_life (camera, ONVIF/RTSP, person-detection recordings), hisense / hisense_ac_plugin,
+thermostat), connectlife (oyvindwe, Hisense split AC, username/password login; replaced hisense_ac_plugin
+2026-12-15), ONVIF camera (motion recordings; imou_life no longer installed since 2026-12-15),
 Broadlink RM4 Pro.
 
 ## Things that live OUTSIDE Git (know them)
@@ -102,7 +103,7 @@ Highest value first:
 3. fest-descans DB cleanup: delete old Bitnami PVC `data-fest-descans-api-postgresql-0` after 2026-11-05; remove `io_method: sync` after 2026-11-09.
 4. Hardware: SSD (+ RAM).
 5. fest-page infra review fixes still open (2026-11-13): probe `timeoutSeconds` on web/admin (the Java api already has generous probes), DB backup CronJob, web SSR calls the public API URL instead of in-cluster, outdated secret comments in values.yaml. Done: Node upgrade (26), dead Ingresses removed, migrate initContainer gone (Java rewrite).
-6. ~~HA full backups off the laptop; recordings retention~~ done 2026-11-12 (Google Drive daily backups; `ha-recordings-cleanup` 14 days). Pending: rotate the HA backup encryption key (it was pasted into a Claude chat) and delete old manual backups in `/config/backups` (~590 MB).
+6. ~~HA full backups off the laptop; recordings retention~~ done 2026-11-12 (Google Drive daily backups; `ha-recordings-cleanup` 14 days). Pending: rotate the HA backup encryption key (pasted into Claude chats; Claude used it from a transcript on 2026-12-15 to restore) and delete old manual backups in `/config/backups` (~590 MB).
 6b. Root LV is 98 GB of the 596 GB disk and 68 % full: check `sudo vgs; sudo lvs` and grow it online (`lvextend -r`) if the VG has free space.
 7. Check disk health with `smartctl` (never done).
 8. ~~Disable Docker on the host~~ done 2026-11-13 (no containers; `docker.socket docker containerd` disabled). Could also be uninstalled.

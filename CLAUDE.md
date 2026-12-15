@@ -18,7 +18,12 @@ under `.claude/skills/`. Read the relevant skill before acting.
 
 - **Git is the source of truth.** Never fix things with `kubectl edit/patch/scale` on resources ArgoCD manages: `selfHeal` reverts them. Change the repo, push, refresh.
 - **The server is weak:** 3.2 GB RAM, 5400 rpm HDD. Every new component costs RAM, and slow disk I/O is the root cause of most incidents. Probes must be generous.
-- **Claude has no direct access to the server.** Edu runs commands over SSH on the server (`edu@192.168.68.53`) and pastes the output. Give him copy-pasteable command blocks, one step at a time, with what the expected output looks like.
+- **Claude has SSH access to the server** (since 2026-12-15) from Edu's PC (WSL) with a dedicated key:
+  `ssh -i ~/.ssh/id_claude_homelab -o BatchMode=yes -o IdentitiesOnly=yes edu@192.168.68.53 '<cmd>'`.
+  Non-interactive shells don't read `.bashrc`: prefix with `export KUBECONFIG=~/.kube/config;`. No `sudo` (needs a password):
+  Edu runs root commands himself. **Agreed scope: read-only diagnostics freely; anything that changes state only when Edu asks.**
+  Fixes still go through Git. Revoke: on the server `sed -i '/claude-code@wsl-homelab/d' ~/.ssh/authorized_keys`.
+  When Edu runs commands himself, give short copy-pasteable blocks (his terminal breaks long lines).
 - **Claude can commit and push** this repo from Edu's PC clone (WSL, SSH to GitHub works) when Edu asks. ArgoCD deploys `main` directly, so a push is a deploy: after pushing, give Edu the refresh/verify commands for the server.
 - **Pin every image/chart version.** `latest`/`stable` caused two incidents. Renovate proposes upgrades.
 - **Protect data first.** Back up (HA backup, `pg_dump`) before touching stateful apps.

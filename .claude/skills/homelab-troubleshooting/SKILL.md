@@ -70,6 +70,7 @@ kubectl logs -n home-assistant home-assistant-0 -c setup-config --tail=30
 kubectl logs -n home-assistant home-assistant-0 -c home-assistant --tail=80 | grep -vE 'custom integration'
 kubectl logs -n home-assistant home-assistant-0 -c home-assistant --previous --tail=80
 ```
+After a restore from the UI HA shows onboarding / 404: check `kubectl logs ... | grep -iE 'restor|busy'`. `Resource busy` = a mount point inside `/config` stopped the restore after wiping (fix: no mounts under `/config`, restore again from onboarding). The encrypted backups in `/config/backups` survive.
 Known causes: liveness kill during slow start (#2/#3), server thrashing (#1), a custom integration broken by an upgrade (check logs for `Setup failed`). `exit 143` = SIGTERM from a probe; `exit 137` = SIGKILL.
 
 ## 7. ArgoCD app `Unknown` / `OutOfSync`

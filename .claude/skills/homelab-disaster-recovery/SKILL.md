@@ -95,7 +95,7 @@ Test: does HA start fast? Are there `operation="signal"` AppArmor denials in `dm
    ```
    No key backup? → follow "If the key is lost" in `homelab-secrets` and re-seal before step 5.
 5. **Root app:** `kubectl apply -f bootstrap/root-app.yaml`; watch `kubectl get applications -n argocd`.
-6. **Data:** fest-descans starts with an empty DB → restore the `pg_dump` (`fest-descans-postgres`). HA starts fresh → restore the HA backup from its onboarding screen ("Restore from backup"): download the newest `.tar` from Google Drive (`Home Assistant` folder) to the PC, upload it there, and enter the encryption key from the password manager.
+6. **Data:** fest-descans starts with an empty DB → restore the `pg_dump` (`fest-descans-postgres`). HA starts fresh → restore the HA backup from its onboarding screen ("Restore from backup"): download the newest `.tar` from Google Drive (`Home Assistant` folder) to the PC, upload it there, and enter the encryption key from the password manager. **Never restore with a mount point inside `/config`**: the restore wipes `/config` first, dies with `Resource busy` on the mount and leaves a fresh, empty install (2026-12-15). Recordings are mounted at `/media/recordings` for this reason.
 7. **Tools:** kubeseal, yq, k9s; SSH key for GitHub (`~/.ssh/config` alias `github-homelab`), clone fest-page into `~/repositories`.
 8. **Cloudflare:** tunnel and DNS records already exist in the account; nothing to do unless a new tunnel was created.
 9. Check every hostname and the ArgoCD UI (https://<ip>:30443, password from `argocd-initial-admin-secret`, then change it and delete that secret).

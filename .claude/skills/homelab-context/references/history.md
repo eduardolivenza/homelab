@@ -70,3 +70,9 @@
 ## 2026-12-10 — www.festdescans.com redirects to the apex
 - `www.festdescans.com` did not resolve (NXDOMAIN): no DNS record. Added in the Cloudflare dashboard a proxied CNAME `www` → `festdescans.com` and a Redirect Rule (301 to `https://festdescans.com` + same path, query string preserved). Verified: `https://www.festdescans.com/products?category=x` → 301 → `https://festdescans.com/products?category=x` → 200, in one hop (also from `http://`).
 - Gotcha: a Redirect Rule does nothing until the hostname has a **proxied** DNS record; the first attempt had the rule but the record was missing.
+
+## 2026-12-15 — HA restore from the UI wiped the install; Hisense AC replaced by ConnectLife
+- Edu restored the Dec 10 backup from the HA UI to fix the Hisense AC. The restore deleted `/config`, then failed with `OSError: [Errno 16] Resource busy: '/config/recordings'` (hostPath mount) and HA booted as a fresh install (onboarding, 404). It also emptied `/home/edu/ha-recordings` (old mp4s recovered from the backup and moved back).
+- Fix: dropped the mount temporarily, restored the Dec 14 backup from onboarding (key found in a Claude transcript), then re-mounted recordings at `/media/recordings` (values.yaml + `configuration.yaml` allowlist/media_dirs + recording automation path). Backups of the two HA files: `*.bak-20261215` in `/config`.
+- Hisense: `hisense_ac_plugin` (Connectlife-LLC) broke after the HA restart on Dec 12; Hisense now rejects its refresh token (`600906 Illegal app`, upstream issue #51). Replaced by `connectlife` (oyvindwe) with username/password (Edu reset a password; the account was Google-only; website sign-in broken since Dec 12). Entity: `climate.sala_de_estar_aire_acondicionado_split`.
+- Claude got SSH access to the server (dedicated key, see CLAUDE.md).
