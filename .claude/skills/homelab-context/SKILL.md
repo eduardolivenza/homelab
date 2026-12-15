@@ -103,7 +103,7 @@ Highest value first:
 3. fest-descans DB cleanup: delete old Bitnami PVC `data-fest-descans-api-postgresql-0` after 2026-11-05; remove `io_method: sync` after 2026-11-09.
 4. Hardware: SSD (+ RAM).
 5. fest-page infra review fixes still open (2026-11-13): probe `timeoutSeconds` on web/admin (the Java api already has generous probes), DB backup CronJob, web SSR calls the public API URL instead of in-cluster, outdated secret comments in values.yaml. Done: Node upgrade (26), dead Ingresses removed, migrate initContainer gone (Java rewrite).
-6. ~~HA full backups off the laptop; recordings retention~~ done 2026-11-12 (Google Drive daily backups; `ha-recordings-cleanup` 14 days). Pending: rotate the HA backup encryption key (pasted into Claude chats; Claude used it from a transcript on 2026-12-15 to restore) and delete old manual backups in `/config/backups` (~590 MB).
+6. ~~HA full backups off the laptop; recordings retention~~ done 2026-11-12 (Google Drive daily backups; `ha-recordings-cleanup` 14 days). HA backup encryption key: kept on purpose (Edu, 2026-12-15) so existing backups stay restorable; it must be in the password manager (a copy is also in local Claude transcripts). Old manual backups in `/config/backups` are gone (2026-12-15: only the automatic ones remain, ~115 MB).
 6b. Root LV is 98 GB of the 596 GB disk and 68 % full: check `sudo vgs; sudo lvs` and grow it online (`lvextend -r`) if the VG has free space.
 7. Check disk health with `smartctl` (never done).
 8. ~~Disable Docker on the host~~ done 2026-11-13 (no containers; `docker.socket docker containerd` disabled). Could also be uninstalled.
