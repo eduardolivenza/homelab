@@ -99,4 +99,4 @@ Check Cloudflare dashboard → Networking → Tunnels → Healthy. Routes are in
 
 ## 11. After a reboot
 
-Give it 5–10 min (HDD). `kubectl` may time out at first. Check: `uptime`, `kubectl get nodes`, non-running pods, applications. HA and PostgreSQL need the longest. A reboot that wasn't planned: `journalctl --list-boots`, `sudo journalctl -b -1 -n 50 --no-pager`.
+Give it 5–10 min (HDD). `kubectl` may time out at first. Check: `uptime`, `kubectl get nodes`, non-running pods, applications. HA and PostgreSQL need the longest. A reboot that wasn't planned: `journalctl --list-boots`, `sudo journalctl -b -1 -n 50 --no-pager`. A boot whose log just stops (no `poweroff.target`/`systemd-shutdown`) was a freeze; since 2026-12-15 the hardware watchdog reboots after 2 min of freeze, so look for short gaps between boots. Check the watchdog: `systemctl show -p RuntimeWatchdogUSec` (2min) and `cat /sys/class/watchdog/watchdog0/state` (active). Disk: `sudo smartctl -a /dev/sda` vs the baseline in `homelab-context` item 7.

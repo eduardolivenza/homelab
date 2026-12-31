@@ -10,7 +10,7 @@ description: Backups, safe reboot, kernel rollback and full rebuild of the homel
 | Item | Where | How | Status (2026-11-12) |
 |---|---|---|---|
 | Sealed Secrets key | `kube-system` secrets labelled `sealedsecrets.bitnami.com/sealed-secrets-key` | `kubectl get secret -n kube-system -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > ~/sealed-secrets-key.backup.yaml` → copy to password manager | Taken 2026-10-28 on server; off-server copy not confirmed |
-| fest-descans DB | PVC `data-fest-descans-api-db-0` | `pg_dump` (see `fest-descans-postgres`) → copy to PC | Manual dump 2026-11-02 on Edu's PC; no automated backup yet |
+| fest-descans DB | PVC `data-fest-descans-api-db-0` | Automatic: nightly CronJob `fest-descans-db-backup` → `pg_dump` → encrypted (rclone crypt) → Google Drive, keep 30 days (see `fest-descans-postgres`). Crypt passphrase in Edu's password manager | CronJob added 2026-12-17 (active once its SealedSecret is committed); last manual dump 2026-11-02 |
 | HA YAML config | PVC `home-assistant-home-assistant-0` | Automatic: nightly CronJob `ha-config-backup` → private repo `eduardolivenza/home-assistant` (see below) | Since 2026-10-31 |
 | HA full (`.storage`, history, integrations) | same PVC | HA automatic backups: daily 04:30, settings + history (no media), to **Google Drive** (folder `Home Assistant` in My Drive root, official integration with Edu's own OAuth client in Google Cloud project `home-assistant`, app published "In production") + local `/config/backups`, keep 7. Encrypted: key in Edu's password manager + printed emergency kit (never in Git) | Since 2026-11-12 |
 | HA recordings | host `/home/edu/ha-recordings` (~500 MB) | not backed up; CronJob `ha-recordings-cleanup` (04:05) deletes `*.mp4` older than 14 days | Retention since 2026-11-12 |
@@ -50,6 +50,7 @@ Then wait 5–10 min and run the health check from `homelab-troubleshooting`.
   nothing and overwrites the SealedSecret file with an empty one (fixed with `git revert`).
 - Restore a file: take it from the repo and copy it in: `kubectl cp configuration.yaml home-assistant/home-assistant-0:/config/configuration.yaml -c home-assistant`, then restart HA or reload YAML from the UI.
 - Restore Broadlink codes, dashboards or helpers: copy the `.storage/<file>` back into `/config/.storage/` **with HA stopped** (HA rewrites `.storage` on shutdown), then start HA.
+- Guard (since 2026-12-17, after the 2026-12-15 restore incident committed a wiped install): the script refuses to commit (Job fails, nothing pushed) when `automations.yaml` goes from content to empty, or when the snapshot deletes more than half of the repo's lines (net). For a deliberate big cleanup add `env: [{name: ALLOW_MASS_DELETE, value: "true"}]` to the container in `cronjob.yaml` for one run, then remove it.
 - This is history for YAML, **not** a full backup.
 
 ## Kernel rollback (one boot only, to test)

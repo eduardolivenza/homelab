@@ -76,3 +76,9 @@
 - Fix: dropped the mount temporarily, restored the Dec 14 backup from onboarding (key found in a Claude transcript), then re-mounted recordings at `/media/recordings` (values.yaml + `configuration.yaml` allowlist/media_dirs + recording automation path). Temporary `.bak` files and the copied backup `.tar` were deleted afterwards.
 - Hisense: `hisense_ac_plugin` (Connectlife-LLC) broke after the HA restart on Dec 12; Hisense now rejects its refresh token (`600906 Illegal app`, upstream issue #51). Replaced by `connectlife` (oyvindwe) with username/password (Edu reset a password; the account was Google-only; website sign-in broken since Dec 12). Entity: `climate.sala_de_estar_aire_acondicionado_split`.
 - Claude got SSH access to the server (dedicated key, see CLAUDE.md).
+
+## 2026-12-15 — Reliability: watchdog, panic reboot, SMART, cleanups
+- `journalctl --list-boots` showed 3 freezes (Dec 13 20:43, Dec 13 22:35, Dec 14 08:07, the last one down 8 h until someone power-cycled). No power loss (battery 100 %, AC online).
+- Added the iTCO hardware watchdog via systemd (`RuntimeWatchdogSec=2min`) and `kernel.panic=10`, `panic_on_oops=1`, `softlockup_panic=1` (`host/`). `/etc/hosts` fixed (`asus_old` → `asusold`).
+- SMART: PASSED, short self-test OK, no bad sectors (baseline in `homelab-context`).
+- Deleted the old Bitnami PVC `data-fest-descans-api-postgresql-0`.
