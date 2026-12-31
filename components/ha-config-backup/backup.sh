@@ -120,6 +120,27 @@ if git diff --cached --quiet; then
   log "No changes"
   exit 0
 fi
+
+# Guard: never commit a wiped install over the real config. On 2026-12-15 a failed UI restore left /config
+# almost empty and this job committed it (988 lines deleted). Abort (Job fails, nothing pushed) when
+# automations.yaml goes from content to empty, or the repo shrinks by more than half (net deleted lines).
+# Deliberate big cleanup: set ALLOW_MASS_DELETE=true in cronjob.yaml for one run, then remove it.
+if [ "${ALLOW_MASS_DELETE:-false}" != "true" ] && git rev-parse --quiet --verify HEAD >/dev/null; then
+  old_auto=$(git show HEAD:automations.yaml 2>/dev/null | grep -v '^\[\]$' | grep -c . || true)
+  new_auto=$(grep -v '^\[\]$' automations.yaml 2>/dev/null | grep -c . || true)
+  if [ "$old_auto" -gt 0 ] && [ "$new_auto" -eq 0 ]; then
+    log "ERROR: automations.yaml is now empty (was $old_auto lines). Not committing: is HA freshly wiped/restored?"
+    exit 1
+  fi
+  old_total=$(git grep -I -h -c '' HEAD 2>/dev/null | awk '{s += $1} END {print s + 0}')
+  net_deleted=$(git diff --cached --numstat | awk '$1 != "-" {s += $2 - $1} END {print s + 0}')
+  if [ "$old_total" -gt 0 ] && [ $((net_deleted * 2)) -gt "$old_total" ]; then
+    log "ERROR: this snapshot deletes $net_deleted of $old_total lines (net). Not committing."
+    git diff --cached --stat | tail -15
+    exit 1
+  fi
+fi
+
 git commit --quiet -m "HA config $(date +%Y-%m-%d) (HA $(cat .HA_VERSION 2>/dev/null || echo '?'))"
 log "Pushing"
 timeout 120 git push --quiet origin "HEAD:$BRANCH"
